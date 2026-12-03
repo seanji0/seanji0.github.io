@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lock In</title>
-<meta name="description" content="A focus timer with a combination-lock dial, Pomodoro rounds, background sound and a deep house playlist that starts when you lock in.">
+<meta name="description" content="A focus timer with a combination-lock dial, Pomodoro rounds, background sound and a deep house playlist that plays in the page when you lock in.">
 <meta name="theme-color" content="#0D0D0E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,6 +113,8 @@
   .done ul { margin: 0; padding-left: 18px; }
   .done .controls { justify-content: flex-start; }
 
+  .player { width: min(100%, 420px); aspect-ratio: 16 / 9; margin: 0 auto; border-radius: 12px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); }
+  .player iframe { width: 100%; height: 100%; border: 0; display: block; }
   .mlink { align-self: center; font-size: 14px; color: var(--accent); text-decoration: none; }
   .mlink:hover { text-decoration: underline; text-underline-offset: 3px; }
   .rounds { display: flex; align-items: center; justify-content: center; }
@@ -297,6 +299,8 @@
         <a class="mlink" id="musicLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open playlist</a>
       </div>
 
+      <div class="player" id="player" hidden><iframe id="yt" title="Music player" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+
       <div class="desk" id="desk">
         <svg viewBox="0 0 520 140" role="img" aria-label="A desk with a laptop, earbuds in their case, a coffee cup and a plant. The plant grows a leaf as you work toward your daily target.">
           <line class="surf" x1="4" x2="516" y1="129" y2="129"></line>
@@ -342,20 +346,20 @@
           <span class="lab">Deep house playlists</span>
           <div class="links">
             <a href="https://www.youtube.com/watch?v=0FxxxkmpC68&amp;list=RD0FxxxkmpC68&amp;start_radio=1" target="_blank" rel="noopener noreferrer"><span>Deep house</span><span>YouTube ↗</span></a>
-            <a href="https://www.youtube.com/results?search_query=deep+house+jazz+playlist" target="_blank" rel="noopener noreferrer"><span>Deep house jazz</span><span>YouTube ↗</span></a>
-            <a href="https://www.youtube.com/results?search_query=deep+house+cafe+lounge+playlist" target="_blank" rel="noopener noreferrer"><span>Deep house cafe</span><span>YouTube ↗</span></a>
-            <a href="https://www.youtube.com/results?search_query=afro+tech+deep+house+mix" target="_blank" rel="noopener noreferrer"><span>Afro tech</span><span>YouTube ↗</span></a>
+            <a href="https://www.youtube.com/watch?v=0bSzVsoQ_1g" target="_blank" rel="noopener noreferrer"><span>Deep house jazz</span><span>YouTube ↗</span></a>
+            <a href="https://www.youtube.com/watch?v=BYGwaohk800" target="_blank" rel="noopener noreferrer"><span>Deep house cafe</span><span>YouTube ↗</span></a>
+            <a href="https://www.youtube.com/watch?v=csqwVgMooOA" target="_blank" rel="noopener noreferrer"><span>Afro tech</span><span>YouTube ↗</span></a>
           </div>
         </div>
         <div class="group">
           <span class="lab">Motivation</span>
           <div class="links">
-            <a href="https://www.youtube.com/results?search_query=motivation+to+focus+and+study" target="_blank" rel="noopener noreferrer"><span>Focus and study</span><span>YouTube ↗</span></a>
+            <a href="https://www.youtube.com/watch?v=5ECVKtAmBok" target="_blank" rel="noopener noreferrer"><span>Focus and study</span><span>YouTube ↗</span></a>
             <a href="https://www.youtube.com/results?search_query=discipline+motivational+speech" target="_blank" rel="noopener noreferrer"><span>Discipline</span><span>YouTube ↗</span></a>
             <a href="https://www.youtube.com/results?search_query=get+back+to+work+motivation" target="_blank" rel="noopener noreferrer"><span>Get back to work</span><span>YouTube ↗</span></a>
           </div>
         </div>
-        <p class="foot">These open YouTube search results in a new tab. Choose one under Background sound and it opens in a new tab when you lock in. The page can't play video itself.</p>
+        <p class="foot">Choose one under Background sound and it starts when you lock in. These links open the same videos on YouTube.</p>
       </div>
 
       <div class="card">
@@ -409,12 +413,32 @@
   var state = { mode: 'focus', status: 'idle', total: settings.minutes * 60, remaining: settings.minutes * 60, endAt: 0, goal: '', parked: [], startedAt: 0, confirmEnd: false, round: 1, breakLong: false };
 
   var MUSIC = {
-    deep: { label: 'Deep house', url: 'https://www.youtube.com/watch?v=0FxxxkmpC68&list=RD0FxxxkmpC68&start_radio=1' },
-    jazz: { label: 'Deep house jazz', url: 'https://www.youtube.com/results?search_query=deep+house+jazz+playlist' },
-    cafe: { label: 'Deep house cafe', url: 'https://www.youtube.com/results?search_query=deep+house+cafe+lounge+playlist' },
-    afro: { label: 'Afro tech', url: 'https://www.youtube.com/results?search_query=afro+tech+deep+house+mix' },
-    motivation: { label: 'Motivation', url: 'https://www.youtube.com/results?search_query=motivation+to+focus+and+study' }
+    deep: { label: 'Deep house', url: 'https://www.youtube.com/watch?v=0FxxxkmpC68&list=RD0FxxxkmpC68&start_radio=1', src: 'https://www.youtube.com/embed/0FxxxkmpC68?list=RD0FxxxkmpC68&autoplay=1&enablejsapi=1&rel=0&playsinline=1' },
+    jazz: { label: 'Deep house jazz', url: 'https://www.youtube.com/watch?v=0bSzVsoQ_1g', src: 'https://www.youtube.com/embed/0bSzVsoQ_1g?autoplay=1&enablejsapi=1&rel=0&playsinline=1' },
+    cafe: { label: 'Deep house cafe', url: 'https://www.youtube.com/watch?v=BYGwaohk800', src: 'https://www.youtube.com/embed/BYGwaohk800?autoplay=1&enablejsapi=1&rel=0&playsinline=1' },
+    afro: { label: 'Afro tech', url: 'https://www.youtube.com/watch?v=csqwVgMooOA', src: 'https://www.youtube.com/embed/csqwVgMooOA?autoplay=1&enablejsapi=1&rel=0&playsinline=1' },
+    motivation: { label: 'Motivation', url: 'https://www.youtube.com/watch?v=5ECVKtAmBok', src: 'https://www.youtube.com/embed/5ECVKtAmBok?autoplay=1&enablejsapi=1&rel=0&playsinline=1' }
   };
+  /* The published preview blocks embedded frames, so it opens YouTube in a new tab. The standalone build sets this to true and plays in the page. */
+  var EMBED = true;
+  function ytCmd(fn) {
+    var f = $('yt');
+    if (!EMBED || !f.getAttribute('src')) return;
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: [] }), '*'); } catch (e) {}
+  }
+  function playMusic() {
+    var m = MUSIC[settings.music];
+    if (!m) return;
+    if (!EMBED) { openMusic(); return; }
+    var f = $('yt');
+    if (f.dataset.key === settings.music && f.getAttribute('src')) { ytCmd('playVideo'); return; }
+    f.dataset.key = settings.music;
+    f.src = m.src + '&origin=' + encodeURIComponent(location.origin);
+  }
+  function stopMusic() {
+    var f = $('yt');
+    if (f.getAttribute('src')) { f.removeAttribute('src'); f.dataset.key = ''; }
+  }
   function openMusic() {
     var m = MUSIC[settings.music];
     if (!m) return;
@@ -669,7 +693,7 @@
     state.endAt = Date.now() + state.remaining * 1000;
     state.mode = 'focus'; state.status = 'running';
     startSound(); lockWake();
-    if (settings.music !== 'none' && (!settings.pomo || state.round === 1)) openMusic();
+    if (settings.music !== 'none' && (EMBED || !settings.pomo || state.round === 1)) playMusic();
     render();
   }
   function isLongBreak() { return settings.pomo && state.round >= 4; }
@@ -690,19 +714,19 @@
   function pause() {
     state.remaining = Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000));
     state.status = 'paused'; state.confirmEnd = false;
-    stopSound(); releaseWake();
+    stopSound(); releaseWake(); ytCmd('pauseVideo');
     render();
   }
   function resume() {
     getCtx();
     state.endAt = Date.now() + state.remaining * 1000;
     state.status = 'running';
-    if (state.mode === 'focus') startSound();
+    if (state.mode === 'focus') { startSound(); ytCmd('playVideo'); }
     lockWake();
     render();
   }
   function finish(silent) {
-    stopSound(); releaseWake();
+    stopSound(); releaseWake(); stopMusic();
     if (!silent) chime();
     if (state.mode === 'focus') {
       addHistory({ ts: state.startedAt, goal: state.goal, min: Math.round(state.total / 60), parked: state.parked.length, partial: false });
@@ -713,6 +737,7 @@
     render();
   }
   function endEarly() {
+    stopMusic();
     var elapsed = state.total - Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000));
     if (state.status === 'paused') elapsed = state.total - state.remaining;
     stopSound(); releaseWake();
@@ -792,6 +817,7 @@
     Array.prototype.forEach.call($('musicSeg').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.music === settings.music)); });
     var ml = $('musicLink'), mu = MUSIC[settings.music];
     ml.hidden = !mu;
+    $('player').hidden = !(EMBED && mu && focusActive);
     if (mu) { ml.href = mu.url; ml.textContent = 'Open ' + mu.label + ' on YouTube ↗'; }
     $('longRow').hidden = !settings.pomo;
     var rd = $('rounds');
@@ -829,7 +855,7 @@
     var b = e.target.closest('button'); if (!b) return;
     settings.music = b.dataset.music; settings.sound = 'off'; saveSettings();
     stopSound();
-    if (state.status === 'running' && state.mode === 'focus') openMusic();
+    if (state.status === 'running' && state.mode === 'focus') playMusic();
     render();
   });
   $('longChips').addEventListener('click', function (e) {
@@ -855,7 +881,7 @@
   });
   $('soundSeg').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    settings.sound = b.dataset.snd; settings.music = 'none'; saveSettings();
+    settings.sound = b.dataset.snd; settings.music = 'none'; saveSettings(); stopMusic();
     getCtx();
     if (state.status === 'running' && state.mode === 'focus') startSound(); else stopSound();
     render();
