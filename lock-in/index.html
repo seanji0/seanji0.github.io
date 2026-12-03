@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lock In</title>
-<meta name="description" content="A focus timer with a combination-lock dial, Pomodoro rounds, background sound and a deep house playlist that plays in the page when you lock in.">
+<meta name="description" content="A focus timer with a combination-lock dial, Pomodoro rounds, background sound and house and lofi music that plays in the page when you lock in.">
 <meta name="theme-color" content="#0D0D0E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -290,11 +290,10 @@
         </div>
         <span class="lab">YouTube playlists</span>
         <div class="seg" id="musicSeg">
-          <button class="chip" type="button" data-music="deep">Deep house</button>
-          <button class="chip" type="button" data-music="jazz">Deep house jazz</button>
-          <button class="chip" type="button" data-music="cafe">Deep house cafe</button>
-          <button class="chip" type="button" data-music="afro">Afro tech</button>
-          <button class="chip" type="button" data-music="motivation">Motivation</button>
+          <button class="chip" type="button" data-music="minimal">Minimal House</button>
+          <button class="chip" type="button" data-music="jazz">Jazz House</button>
+          <button class="chip" type="button" data-music="lofihouse">Lofi House</button>
+          <button class="chip" type="button" data-music="lofihop">Lofi Hip Hop</button>
         </div>
         <a class="mlink" id="musicLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open playlist</a>
       </div>
@@ -342,24 +341,13 @@
     <aside class="side" aria-label="Progress">
       <div class="card">
         <h2>Soundtrack</h2>
-        <div class="group">
-          <span class="lab">Deep house playlists</span>
-          <div class="links">
-            <a href="https://www.youtube.com/watch?v=0FxxxkmpC68&amp;list=RD0FxxxkmpC68&amp;start_radio=1" target="_blank" rel="noopener noreferrer"><span>Deep house</span><span>YouTube ↗</span></a>
-            <a href="https://www.youtube.com/watch?v=0bSzVsoQ_1g" target="_blank" rel="noopener noreferrer"><span>Deep house jazz</span><span>YouTube ↗</span></a>
-            <a href="https://www.youtube.com/watch?v=BYGwaohk800" target="_blank" rel="noopener noreferrer"><span>Deep house cafe</span><span>YouTube ↗</span></a>
-            <a href="https://www.youtube.com/watch?v=csqwVgMooOA" target="_blank" rel="noopener noreferrer"><span>Afro tech</span><span>YouTube ↗</span></a>
-          </div>
+        <div class="links">
+          <a href="https://www.youtube.com/@productivityonyt/videos" target="_blank" rel="noopener noreferrer"><span>Minimal House</span><span>YouTube ↗</span></a>
+          <a href="https://www.youtube.com/@VelvetJH/videos" target="_blank" rel="noopener noreferrer"><span>Jazz House</span><span>YouTube ↗</span></a>
+          <a href="https://www.youtube.com/watch?v=3PFJ9SETS4M" target="_blank" rel="noopener noreferrer"><span>Lofi House</span><span>YouTube ↗</span></a>
+          <a href="https://www.youtube.com/watch?v=rFZHOHl-L8A" target="_blank" rel="noopener noreferrer"><span>Lofi Hip Hop</span><span>YouTube ↗</span></a>
         </div>
-        <div class="group">
-          <span class="lab">Motivation</span>
-          <div class="links">
-            <a href="https://www.youtube.com/watch?v=5ECVKtAmBok" target="_blank" rel="noopener noreferrer"><span>Focus and study</span><span>YouTube ↗</span></a>
-            <a href="https://www.youtube.com/results?search_query=discipline+motivational+speech" target="_blank" rel="noopener noreferrer"><span>Discipline</span><span>YouTube ↗</span></a>
-            <a href="https://www.youtube.com/results?search_query=get+back+to+work+motivation" target="_blank" rel="noopener noreferrer"><span>Get back to work</span><span>YouTube ↗</span></a>
-          </div>
-        </div>
-        <p class="foot">Choose one under Background sound and it starts when you lock in. These links open the same videos on YouTube.</p>
+        <p class="foot">Pick one under Background sound and it starts when you lock in. Minimal House and Jazz House start on a random video from the channel.</p>
       </div>
 
       <div class="card">
@@ -406,25 +394,41 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
 
-  var settings = Object.assign({ dailyGoal: 120, minutes: 25, breakMin: 5, longBreak: 15, pomo: false, sound: 'off', music: 'deep' }, store.get('lockin.settings', {}));
+  var settings = Object.assign({ dailyGoal: 120, minutes: 25, breakMin: 5, longBreak: 15, pomo: false, sound: 'off', music: 'minimal' }, store.get('lockin.settings', {}));
   if (!settings.v2) { settings.v2 = true; if (settings.music === 'none') { settings.music = 'deep'; settings.sound = 'off'; } store.set('lockin.settings', settings); }
   var history = store.get('lockin.history', []);
   if (!Array.isArray(history)) history = [];
   var state = { mode: 'focus', status: 'idle', total: settings.minutes * 60, remaining: settings.minutes * 60, endAt: 0, goal: '', parked: [], startedAt: 0, confirmEnd: false, round: 1, breakLong: false };
 
   var MUSIC = {
-    deep: { label: 'Deep house', url: 'https://www.youtube.com/watch?v=0FxxxkmpC68&list=RD0FxxxkmpC68&start_radio=1', src: 'https://www.youtube.com/embed/0FxxxkmpC68?list=RD0FxxxkmpC68&autoplay=1&enablejsapi=1&rel=0&playsinline=1' },
-    jazz: { label: 'Deep house jazz', url: 'https://www.youtube.com/watch?v=0bSzVsoQ_1g', src: 'https://www.youtube.com/embed/0bSzVsoQ_1g?autoplay=1&enablejsapi=1&rel=0&playsinline=1' },
-    cafe: { label: 'Deep house cafe', url: 'https://www.youtube.com/watch?v=BYGwaohk800', src: 'https://www.youtube.com/embed/BYGwaohk800?autoplay=1&enablejsapi=1&rel=0&playsinline=1' },
-    afro: { label: 'Afro tech', url: 'https://www.youtube.com/watch?v=csqwVgMooOA', src: 'https://www.youtube.com/embed/csqwVgMooOA?autoplay=1&enablejsapi=1&rel=0&playsinline=1' },
-    motivation: { label: 'Motivation', url: 'https://www.youtube.com/watch?v=5ECVKtAmBok', src: 'https://www.youtube.com/embed/5ECVKtAmBok?autoplay=1&enablejsapi=1&rel=0&playsinline=1' }
+    minimal: { label: 'Minimal House', url: 'https://www.youtube.com/@productivityonyt/videos', list: 'UUOaO_RMYpcFH5uKt5M8FnDg' },
+    jazz: { label: 'Jazz House', url: 'https://www.youtube.com/@VelvetJH/videos', list: 'UU8Dzsu27ce66i-MMcUDD89w' },
+    lofihouse: { label: 'Lofi House', url: 'https://www.youtube.com/watch?v=3PFJ9SETS4M', id: '3PFJ9SETS4M' },
+    lofihop: { label: 'Lofi Hip Hop', url: 'https://www.youtube.com/watch?v=rFZHOHl-L8A', id: 'rFZHOHl-L8A' }
   };
+  if (settings.music !== 'none' && !MUSIC[settings.music]) { settings.music = 'minimal'; saveSettings(); }
+  /* Channels play their uploads starting at a random video, then shuffle. The two Lofi Girl options are single live streams. */
+  function embedSrc(m) {
+    var q = 'autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=' + encodeURIComponent(location.origin);
+    if (m.list) return 'https://www.youtube.com/embed/videoseries?list=' + m.list + '&index=' + Math.floor(Math.random() * 20) + '&' + q;
+    return 'https://www.youtube.com/embed/' + m.id + '?' + q;
+  }
   /* The published preview blocks embedded frames, so it opens YouTube in a new tab. The standalone build sets this to true and plays in the page. */
   var EMBED = true;
-  function ytCmd(fn) {
+  function ytCmd(fn, args) {
     var f = $('yt');
     if (!EMBED || !f.getAttribute('src')) return;
-    try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: [] }), '*'); } catch (e) {}
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: args || [] }), '*'); } catch (e) {}
+  }
+  var ytWired = false;
+  function onYtLoad() {
+    var f = $('yt'), m = MUSIC[settings.music], key = settings.music;
+    if (!m || !m.list || !f.getAttribute('src')) return;
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch (e) {}
+    setTimeout(function () {
+      if (settings.music !== key) return;
+      ytCmd('setShuffle', [true]); ytCmd('setLoop', [true]);
+    }, 1500);
   }
   function playMusic() {
     var m = MUSIC[settings.music];
@@ -433,7 +437,8 @@
     var f = $('yt');
     if (f.dataset.key === settings.music && f.getAttribute('src')) { ytCmd('playVideo'); return; }
     f.dataset.key = settings.music;
-    f.src = m.src + '&origin=' + encodeURIComponent(location.origin);
+    if (!ytWired) { ytWired = true; f.addEventListener('load', onYtLoad); }
+    f.src = embedSrc(m);
   }
   function stopMusic() {
     var f = $('yt');
